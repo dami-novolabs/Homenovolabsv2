@@ -1,10 +1,36 @@
 
-  import { defineConfig } from 'vite';
-  import react from '@vitejs/plugin-react-swc';
-  import path from 'path';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react-swc';
+import path from 'path';
+import fs from 'fs';
 
-  export default defineConfig({
-    plugins: [react()],
+// Plugin to handle missing figma asset files gracefully
+function figmaAssetFallback() {
+  return {
+    name: 'figma-asset-fallback',
+    enforce: 'pre' as const,
+    resolveId(source: string) {
+      // Check if this is a figma:asset import that got resolved to a file path
+      if (source.includes('/src/assets/') && source.endsWith('.png')) {
+        if (!fs.existsSync(source)) {
+          return source + '?figma-fallback';
+        }
+      }
+      return null;
+    },
+    load(id: string) {
+      if (id.endsWith('?figma-fallback')) {
+        // Return a 1x1 transparent PNG as a data URL
+        const transparentPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+        return `export default "${transparentPng}";`;
+      }
+      return null;
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [figmaAssetFallback(), react()],
     resolve: {
       extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
       alias: {
@@ -151,8 +177,8 @@
       target: 'esnext',
       outDir: 'build',
     },
-    server: {
-      port: 3000,
-      open: true,
-    },
+  server: {
+    port: 3000,
+    open: false,
+  },
   });
