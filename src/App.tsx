@@ -1,6 +1,5 @@
 import { Menu, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import imgNovolabsLogo from 'figma:asset/52020c0a501af2e202886d2601d951fdf3071574.png';
 import { HeroSection } from './components/HeroSection';
 import { IdentificationSection } from './components/IdentificationSection';
 import { ParadigmShiftSection } from './components/ParadigmShiftSection';
@@ -166,11 +165,9 @@ export default function App() {
             className="cursor-pointer hover:opacity-80 transition-opacity"
             aria-label="Novolabs - Inicio"
           >
-            <img 
-              src={imgNovolabsLogo} 
-              alt="Novolabs Startup School Logo" 
-              className="h-7 md:h-8"
-            />
+            <span className="text-xl md:text-2xl font-bold text-white tracking-tight">
+              novo<span className="text-[var(--color-novored)]">labs</span>
+            </span>
           </a>
           
           <nav className="flex items-center gap-3" aria-label="Navegación principal">
